@@ -1,0 +1,814 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marketing Campaign Performance</title>
+<meta name="description" content="Analysis of 2,000 marketing campaigns across 4 channels, May 2022 to March 2023.">
+<meta name="color-scheme" content="dark light">
+
+<!-- Fonts: Space Grotesk (display + numbers), IBM Plex Sans (body), IBM Plex Mono (labels, chart values) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+
+
+
+<style>
+/* =========================================================
+   1. TOKENS
+   ========================================================= */
+:root{
+  --bg:#0a1128;
+  --bg-raised:#0e1733;
+  --rule:rgba(154,168,199,.22);
+  --rule-strong:rgba(154,168,199,.38);
+  --text:#eaf0fb;
+  --muted:#9aa8c7;
+  --teal:#2de2d0;
+  --warm:#ffb454;
+  --slate:#5b70a8;
+
+  --f-display:'Space Grotesk',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --f-body:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --f-mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+
+  --gutter:clamp(16px,5vw,64px);
+  --maxw:1180px;
+  --nav-h:52px;
+  --ease:cubic-bezier(.2,.7,.2,1);
+}
+
+/* =========================================================
+   2. BASE
+   ========================================================= */
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--bg);color:var(--text);
+  font:400 clamp(16px,1.1vw + 11px,18px)/1.6 var(--f-body);
+  font-variant-numeric:tabular-nums lining-nums;
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,p,figure,dl,dd,dt,ol,ul{margin:0;padding:0}
+ol,ul{list-style:none}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--teal);outline-offset:3px;border-radius:2px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.skip{position:absolute;left:12px;top:-60px;background:var(--teal);color:#04201d;padding:8px 14px;font-weight:600;z-index:100;text-decoration:none}
+.skip:focus{top:8px}
+.wrap{max-width:var(--maxw);margin-inline:auto;padding-inline:var(--gutter)}
+.mono{font-family:var(--f-mono)}
+
+/* =========================================================
+   3. NAV
+   ========================================================= */
+.nav{
+  position:fixed;inset:0 0 auto 0;height:var(--nav-h);z-index:50;
+  background:rgba(10,17,40,.82);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--rule);
+}
+.nav .wrap{height:100%;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.nav ol{display:flex;gap:2px}
+.nav a{
+  display:flex;align-items:baseline;gap:8px;padding:8px 10px;text-decoration:none;
+  font:500 12px/1 var(--f-mono);color:var(--muted);letter-spacing:.04em;
+  border-bottom:2px solid transparent;transition:color .2s,border-color .2s;
+}
+.nav a em{font-style:normal;display:none}
+.nav a:hover,.nav a[aria-current="true"]{color:var(--text)}
+.nav a[aria-current="true"]{border-color:var(--teal)}
+.nav .brand{font:500 12px/1 var(--f-mono);color:var(--muted);letter-spacing:.08em;text-transform:uppercase;display:none}
+@media (min-width:1000px){ .nav a em{display:inline} .nav .brand{display:block} }
+@media (max-width:420px){ .nav a{padding:8px 6px} .nav .wrap{justify-content:center} }
+
+/* =========================================================
+   4. SECTION SCAFFOLD
+   ========================================================= */
+.slide{
+  position:relative;
+  padding-block:calc(var(--nav-h) + clamp(56px,10vh,120px)) clamp(64px,11vh,130px);
+  border-top:1px solid var(--rule);
+  scroll-margin-top:0;
+}
+.slide:first-of-type{border-top:0}
+.eyebrow{
+  font:500 12px/1 var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--teal);
+  display:flex;align-items:center;gap:14px;margin-bottom:clamp(20px,3vw,32px);
+}
+.eyebrow::after{content:"";height:1px;flex:1;background:var(--rule)}
+.takeaway{
+  font:500 clamp(1.45rem,1rem + 2.4vw,2.6rem)/1.2 var(--f-display);
+  letter-spacing:-.015em;max-width:30ch;text-wrap:balance;
+}
+.takeaway b{color:var(--teal);font-weight:600}
+.figure{margin-top:clamp(32px,5vw,56px);border-top:1px solid var(--rule-strong);padding-top:20px}
+.fig-meta{
+  display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;align-items:center;
+  font:400 12px/1.4 var(--f-mono);color:var(--muted);letter-spacing:.03em;margin-bottom:12px;
+}
+.legend{display:flex;flex-wrap:wrap;gap:6px 20px}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+.legend i{width:12px;height:12px;border-radius:2px;display:inline-block}
+.cv{position:relative;width:100%}
+.cv canvas{display:block}
+.chart-fallback{display:none;color:var(--warm);font:400 13px var(--f-mono);padding:12px 0}
+
+/* data tables (keyboard / screen reader route to the same numbers) */
+details.data{margin-top:18px;border-top:1px solid var(--rule);padding-top:12px}
+details.data summary{cursor:pointer;font:500 12px/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:6px 0;width:fit-content}
+details.data summary:hover{color:var(--text)}
+details.data table{border-collapse:collapse;margin-top:10px;font:400 14px var(--f-mono);min-width:min(100%,360px)}
+details.data th,details.data td{text-align:left;padding:6px 24px 6px 0;border-bottom:1px solid var(--rule)}
+details.data th{color:var(--muted);font-weight:500}
+details.data td:not(:first-child),details.data th:not(:first-child){text-align:right;padding-right:0;padding-left:24px}
+
+/* reveal on scroll */
+.js .reveal{opacity:1;transform:none}
+.js .reveal.in{opacity:1;transform:none}
+
+/* =========================================================
+   5. 01 TITLE
+   ========================================================= */
+#s1{min-height:100svh;display:flex;align-items:center;overflow:hidden;
+  background:
+    radial-gradient(60% 50% at 85% 10%,rgba(45,226,208,.10),transparent 70%),
+    linear-gradient(var(--bg),var(--bg));}
+#s1::before{ /* hairline grid, very quiet */
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background-image:linear-gradient(var(--rule) 1px,transparent 1px);
+  background-size:100% 96px;opacity:.28;
+  -webkit-mask-image:linear-gradient(to bottom,transparent,#000 40%,transparent);mask-image:linear-gradient(to bottom,transparent,#000 40%,transparent);
+}
+#s1 .wrap{position:relative;width:100%;display:grid;gap:clamp(32px,5vw,64px);grid-template-columns:minmax(0,1fr);align-items:end}
+@media (min-width:980px){#s1 .wrap{grid-template-columns:minmax(0,1.5fr) minmax(0,.8fr)}}
+h1{
+  font:700 clamp(2.7rem,1rem + 8.2vw,7.4rem)/.96 var(--f-display);letter-spacing:-.04em;text-wrap:balance;
+}
+h1 span{color:var(--teal)}
+.subtitle{text-wrap:balance;margin-top:clamp(20px,3vw,32px);font:500 clamp(1.05rem,.8rem + 1.2vw,1.6rem)/1.35 var(--f-display);color:var(--muted)}
+.thesis{margin-top:clamp(28px,4vw,48px);padding-top:20px;border-top:1px solid var(--rule-strong);max-width:56ch;font-size:clamp(1.05rem,.9rem + .6vw,1.3rem);line-height:1.5}
+.thesis b{color:var(--warm);font-weight:500}
+.hero-viz{margin:0}
+.hero-viz svg{width:100%;height:auto;display:block;max-width:420px}
+.hero-viz figcaption{font:400 12px/1.5 var(--f-mono);color:var(--muted);margin-top:12px;letter-spacing:.03em}
+.hero-viz .bar{transform-origin:50% 100%;transform-box:fill-box}
+.js .hero-viz .bar{animation:grow 1.1s var(--ease) both}
+.js .hero-viz .bar:nth-child(2){animation-delay:.08s}.js .hero-viz .bar:nth-child(3){animation-delay:.16s}.js .hero-viz .bar:nth-child(4){animation-delay:.24s}
+@keyframes grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+.cue{position:absolute;left:var(--gutter);bottom:28px;font:400 11px var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:10px;text-decoration:none}
+.cue i{width:1px;height:28px;background:var(--teal);display:block;animation:cue 2s ease-in-out infinite;transform-origin:top}
+@keyframes cue{0%,100%{transform:scaleY(.3);opacity:.4}50%{transform:scaleY(1);opacity:1}}
+@media (max-height:620px){.cue{display:none}}
+
+/* =========================================================
+   6. 02 KPI BAND
+   ========================================================= */
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:clamp(32px,5vw,56px);border-top:1px solid var(--rule-strong)}
+@media (min-width:760px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.kpi{padding:clamp(20px,3vw,36px) 0;border-bottom:1px solid var(--rule)}
+.kpi:nth-child(odd){padding-right:12px}
+@media (min-width:760px){
+  .kpi{padding-right:24px;padding-left:24px;border-left:1px solid var(--rule)}
+  .kpi:nth-child(3n+1){border-left:0;padding-left:0}
+  .kpi:nth-child(odd){padding-right:24px}
+}
+@media (max-width:759px){.kpi:nth-child(even){padding-left:16px;border-left:1px solid var(--rule)}}
+.kpi dt{font:500 12px/1 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:14px}
+.kpi dd .num{display:block;font:700 clamp(2rem,1rem + 4.4vw,4.4rem)/1 var(--f-display);letter-spacing:-.03em;font-variant-numeric:tabular-nums lining-nums;white-space:nowrap}
+.kpi.accent dd .num{color:var(--teal)}
+.kpi.warm dd .num{color:var(--warm)}
+
+/* =========================================================
+   7. 03-04 CHANNEL + CAMPAIGN CHART SIZES
+   ========================================================= */
+#cv-channel{height:clamp(340px,52vw,430px)}
+#cv-campaign{height:clamp(320px,46vw,400px)}
+
+/* =========================================================
+   8. 05 DEMOGRAPHICS (small multiples)
+   ========================================================= */
+.multiples{display:grid;grid-template-columns:minmax(0,1fr);gap:32px}
+@media (min-width:900px){.multiples{grid-template-columns:repeat(3,minmax(0,1fr));gap:0}.mult{padding:0 28px;border-left:1px solid var(--rule)}.mult:first-child{padding-left:0;border-left:0}.mult:last-child{padding-right:0}}
+.mult h3{font:500 12px/1 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:16px}
+
+/* =========================================================
+   9. 06 TIME TREND
+   ========================================================= */
+#cv-time{height:clamp(320px,50vw,440px)}
+.callout{
+  margin-top:24px;padding:4px 0 4px 20px;border-left:2px solid var(--warm);max-width:70ch;
+  font-size:clamp(1rem,.9rem + .4vw,1.15rem);
+}
+.callout b{color:var(--warm);font-weight:600}
+
+/* =========================================================
+   10. 07 FINDINGS
+   ========================================================= */
+.findings{margin-top:clamp(32px,5vw,56px);display:grid;grid-template-columns:minmax(0,1fr);border-top:1px solid var(--rule-strong);counter-reset:f}
+@media (min-width:860px){.findings{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(32px,5vw,72px)}}
+.finding{padding:clamp(20px,2.6vw,30px) 0;border-bottom:1px solid var(--rule);display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 8px}
+.finding::before{counter-increment:f;content:counter(f,decimal-leading-zero);font:500 12px/2.2 var(--f-mono);color:var(--teal);letter-spacing:.08em}
+.finding p b{display:block;font:600 clamp(1.1rem,.95rem + .7vw,1.4rem)/1.3 var(--f-display);letter-spacing:-.01em;margin-bottom:6px}
+.finding p span{color:var(--muted)}
+.finding.honest{grid-column:1/-1;border-bottom:0;padding-bottom:0}
+.finding.honest::before{color:var(--warm)}
+.finding.honest p b{color:var(--warm)}
+@media (min-width:860px){.finding.honest p{max-width:78ch}}
+
+/* =========================================================
+   11. 08 CLOSING
+   ========================================================= */
+#s8{min-height:80svh}
+.method{margin-top:clamp(32px,5vw,56px);border-top:1px solid var(--rule-strong);counter-reset:m}
+.method li{counter-increment:m;display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 8px;padding:clamp(18px,2.4vw,28px) 0;border-bottom:1px solid var(--rule);font-size:clamp(1.05rem,.9rem + .7vw,1.4rem);line-height:1.4}
+.method li::before{content:counter(m,decimal-leading-zero);font:500 12px/2.8 var(--f-mono);color:var(--teal)}
+.method b{font-family:var(--f-display);font-weight:600}
+.method li span{color:var(--muted)}
+.footnote{margin-top:clamp(28px,4vw,44px);font:400 13px/1.6 var(--f-mono);color:var(--muted);max-width:70ch;letter-spacing:.02em}
+.footnote b{color:var(--text);font-weight:500}
+
+/* =========================================================
+   12. REDUCED MOTION
+   ========================================================= */
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .js .reveal{opacity:1;transform:none;transition:none}
+  .js .hero-viz .bar,.cue i{animation:none}
+}
+
+/* =========================================================
+   13. PRINT (exports to PDF, light palette, one section per page)
+   ========================================================= */
+@page{size:A4 landscape;margin:12mm}
+@media print{
+  :root{--bg:#fff;--bg-raised:#fff;--text:#101828;--muted:#475467;--teal:#0a8f84;--warm:#b85c00;--slate:#8393b8;--rule:rgba(16,24,40,.18);--rule-strong:rgba(16,24,40,.4)}
+  html,body{background:#fff;color:#101828;font-size:12pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .nav,.cue,.skip,details.data{display:none!important}
+  .js .reveal{opacity:1!important;transform:none!important;transition:none!important}
+  .js .hero-viz .bar{animation:none}
+  .slide{min-height:0!important;padding-block:0 8mm;border-top:0;break-after:page;page-break-after:always;display:block}
+  #s1{display:block;background:none}
+  #s1::before{display:none}
+  #s1 .wrap{grid-template-columns:1fr 0.7fr}
+  .slide:last-of-type{break-after:auto;page-break-after:auto}
+  .figure,.finding,.kpi,.mult,.method li,.callout{break-inside:avoid;page-break-inside:avoid}
+  .cv{height:auto!important}
+  .cv canvas{max-width:100%!important;height:auto!important}
+  .multiples{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:0!important}
+  .mult{padding:0 14px!important;border-left:1px solid var(--rule)!important}.mult:first-child{padding-left:0!important;border-left:0!important}
+  .findings{grid-template-columns:repeat(2,minmax(0,1fr))!important;column-gap:10mm!important}
+  .finding{padding:8px 0}.finding p{font-size:10.5pt}.finding p b{font-size:12pt}
+  .slide{padding-bottom:0}
+  .figure{margin-top:14px;padding-top:12px}
+  .eyebrow{margin-bottom:10px}
+  .callout{margin-top:10px}
+  .kpis{margin-top:20px}
+  .takeaway{font-size:20pt;max-width:44ch}
+  h1{font-size:44pt}
+  #cv-channel canvas,#cv-campaign canvas,#cv-time canvas{max-height:105mm!important;width:auto!important;max-width:100%!important;margin-inline:auto}
+  .kpi dd .num{font-size:28pt}
+  .legend i{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<!-- =========================================================
+     NAV
+     ========================================================= -->
+<header class="nav">
+  <div class="wrap">
+    <span class="brand">Marketing Campaign Performance</span>
+    <nav aria-label="Sections">
+      <ol>
+        <li><a href="#s1" aria-label="1 Title"><span>01</span><em>Title</em></a></li>
+        <li><a href="#s2" aria-label="2 Headline numbers"><span>02</span><em>KPIs</em></a></li>
+        <li><a href="#s3" aria-label="3 Channels"><span>03</span><em>Channels</em></a></li>
+        <li><a href="#s4" aria-label="4 Campaign types"><span>04</span><em>Campaigns</em></a></li>
+        <li><a href="#s5" aria-label="5 Demographics"><span>05</span><em>Segments</em></a></li>
+        <li><a href="#s6" aria-label="6 Time trend"><span>06</span><em>Trend</em></a></li>
+        <li><a href="#s7" aria-label="7 Findings"><span>07</span><em>Findings</em></a></li>
+        <li><a href="#s8" aria-label="8 Method"><span>08</span><em>Method</em></a></li>
+      </ol>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+
+<!-- =========================================================
+     01 TITLE
+     ========================================================= -->
+<section class="slide" id="s1" aria-labelledby="t1">
+  <div class="wrap">
+    <div>
+      <p class="eyebrow reveal">Marketing analytics</p>
+      <h1 id="t1" class="reveal" style="--d:.08s">Marketing Campaign <span>Performance</span></h1>
+      <p class="subtitle reveal" style="--d:.16s">2,000 campaign records, 4 channels, grouped by start month (May 2022 to March 2023)</p>
+      <p class="thesis reveal" style="--d:.24s">Spend is spread almost evenly across channels, and <b>return on ad spend</b> is similar across all four.</p>
+    </div>
+    <figure class="hero-viz reveal" style="--d:.32s">
+      <svg viewBox="0 0 360 220" role="img" aria-label="Four nearly equal bars showing that spend is spread almost evenly across Paid Ads, Social Media, Email and Influencer Marketing.">
+        <line x1="0" y1="180" x2="360" y2="180" stroke="currentColor" stroke-opacity=".4" style="color:var(--muted)"/>
+        <g>
+          <rect class="bar" x="10"  y="38" width="68" height="142" rx="3" fill="var(--teal)"/>
+          <rect class="bar" x="98"  y="40" width="68" height="140" rx="3" fill="var(--teal)"/>
+          <rect class="bar" x="186" y="39" width="68" height="141" rx="3" fill="var(--teal)"/>
+          <rect class="bar" x="274" y="36" width="68" height="144" rx="3" fill="var(--teal)"/>
+        </g>
+        <g font-family="IBM Plex Mono, monospace" font-size="11" fill="var(--muted)" text-anchor="middle">
+          <text x="44"  y="202">Paid Ads</text>
+          <text x="132" y="202">Social</text>
+          <text x="220" y="202">Email</text>
+          <text x="308" y="202">Influencer</text>
+        </g>
+      </svg>
+      <figcaption>Spend by channel, drawn from zero. Nearly equal.</figcaption>
+    </figure>
+  </div>
+  <a class="cue" href="#s2"><i aria-hidden="true"></i>Scroll</a>
+</section>
+
+<!-- =========================================================
+     02 KPI BAND
+     ========================================================= -->
+<section class="slide" id="s2" aria-labelledby="t2">
+  <div class="wrap">
+    <p class="eyebrow reveal">02 · Headline numbers</p>
+    <h2 id="t2" class="takeaway reveal" style="--d:.06s">$8.16M of spend returned $21.22M in revenue, a ROAS of <b>2.60x</b>.</h2>
+    <dl class="kpis" id="kpis">
+      <div class="kpi reveal"><dt>Impressions</dt><dd><span class="num" aria-hidden="true" data-to="80.2" data-dec="1" data-suf="M">80.2M</span><span class="sr-only">80.2 million</span></dd></div>
+      <div class="kpi reveal" style="--d:.06s"><dt>Clicks</dt><dd><span class="num" aria-hidden="true" data-to="40.3" data-dec="1" data-suf="M">40.3M</span><span class="sr-only">40.3 million</span></dd></div>
+      <div class="kpi reveal" style="--d:.12s"><dt>Conversions</dt><dd><span class="num" aria-hidden="true" data-to="20.3" data-dec="1" data-suf="M">20.3M</span><span class="sr-only">20.3 million</span></dd></div>
+      <div class="kpi reveal" style="--d:.18s"><dt>Spend</dt><dd><span class="num" aria-hidden="true" data-to="8.16" data-dec="2" data-pre="$" data-suf="M">$8.16M</span><span class="sr-only">8.16 million dollars</span></dd></div>
+      <div class="kpi reveal" style="--d:.24s"><dt>Revenue</dt><dd><span class="num" aria-hidden="true" data-to="21.22" data-dec="2" data-pre="$" data-suf="M">$21.22M</span><span class="sr-only">21.22 million dollars</span></dd></div>
+      <div class="kpi accent reveal" style="--d:.3s"><dt>ROAS</dt><dd><span class="num" aria-hidden="true" data-to="2.60" data-dec="2" data-suf="x">2.60x</span><span class="sr-only">2.60 times</span></dd></div>
+    </dl>
+  </div>
+</section>
+
+<!-- =========================================================
+     03 CHANNEL PERFORMANCE
+     ========================================================= -->
+<section class="slide" id="s3" aria-labelledby="t3">
+  <div class="wrap">
+    <p class="eyebrow reveal">03 · Channel performance</p>
+    <h2 id="t3" class="takeaway reveal" style="--d:.06s">The spread between the highest and lowest channel ROAS is <b>0.053x</b> using unrounded values.</h2>
+    <figure class="figure reveal" style="--d:.12s" data-chart="channel">
+      <div class="fig-meta">
+        <span>ROAS by channel, with spend alongside</span>
+        <span class="legend"><span><i style="background:var(--teal)"></i>ROAS (x)</span><span><i style="background:var(--slate)"></i>Spend ($M, own scale)</span></span>
+      </div>
+      <div class="cv" id="cv-channel"><canvas id="c-channel" role="img"></canvas></div>
+      <p class="chart-fallback">The chart library could not load. The data table below has the same numbers.</p>
+      <details class="data"><summary>View data table</summary><div data-table="channel"></div></details>
+    </figure>
+  </div>
+</section>
+
+<!-- =========================================================
+     04 CAMPAIGN TYPES
+     ========================================================= -->
+<section class="slide" id="s4" aria-labelledby="t4">
+  <div class="wrap">
+    <p class="eyebrow reveal">04 · Campaign types</p>
+    <h2 id="t4" class="takeaway reveal" style="--d:.06s"><b>Shop &amp; Share</b> and <b>Wishlist Wonders</b> have the highest ROAS at 2.71x and 2.70x.</h2>
+    <figure class="figure reveal" style="--d:.12s" data-chart="campaign">
+      <div class="fig-meta">
+        <span>ROAS by campaign type, ranked</span>
+        <span class="legend"><span><i style="background:var(--teal)"></i>Top two</span><span><i style="background:var(--slate)"></i>Others</span></span>
+      </div>
+      <div class="cv" id="cv-campaign"><canvas id="c-campaign" role="img"></canvas></div>
+      <p class="chart-fallback">The chart library could not load. The data table below has the same numbers.</p>
+      <details class="data"><summary>View data table</summary><div data-table="campaign"></div></details>
+    </figure>
+  </div>
+</section>
+
+<!-- =========================================================
+     05 DEMOGRAPHICS
+     ========================================================= -->
+<section class="slide" id="s5" aria-labelledby="t5">
+  <div class="wrap">
+    <p class="eyebrow reveal">05 · Demographics</p>
+    <h2 id="t5" class="takeaway reveal" style="--d:.06s">The <b>location gap</b> in ROAS is wider than the gaps by age group or gender.</h2>
+    <div class="figure reveal" style="--d:.12s">
+      <div class="fig-meta">
+        <span>ROAS (x). All three panels share one zero-based scale.</span>
+        <span class="legend"><span><i style="background:var(--warm)"></i>Highest location ROAS</span><span><i style="background:var(--slate)"></i>Other segments</span></span>
+      </div>
+      <div class="multiples">
+        <figure class="mult" data-chart="age"><h3>Age group</h3><div class="cv" id="cv-age"><canvas id="c-age" role="img"></canvas></div></figure>
+        <figure class="mult" data-chart="gender"><h3>Gender</h3><div class="cv" id="cv-gender"><canvas id="c-gender" role="img"></canvas></div></figure>
+        <figure class="mult" data-chart="location"><h3>Location</h3><div class="cv" id="cv-location"><canvas id="c-location" role="img"></canvas></div></figure>
+      </div>
+      <p class="chart-fallback">The chart library could not load. The data tables below have the same numbers.</p>
+      <details class="data"><summary>View data tables</summary><div data-table="demo"></div></details>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     06 TIME TREND
+     ========================================================= -->
+<section class="slide" id="s6" aria-labelledby="t6">
+  <div class="wrap">
+    <p class="eyebrow reveal">06 · Time trend</p>
+    <h2 id="t6" class="takeaway reveal" style="--d:.06s">ROAS peaked in <b>January 2023 at 2.72x</b>; March 2023 (2.47x) covers only the first five days of campaign starts.</h2>
+    <figure class="figure reveal" style="--d:.12s" data-chart="time">
+      <div class="fig-meta">
+        <span>Monthly ROAS by campaign start month. Vertical axis starts at 2.4x, not zero.</span>
+        <span class="legend"><span><i style="background:var(--teal)"></i>ROAS (x)</span><span><i style="background:var(--warm)"></i>Peak and partial month</span></span>
+      </div>
+      <div class="cv" id="cv-time"><canvas id="c-time" role="img"></canvas></div>
+      <p class="chart-fallback">The chart library could not load. The data table below has the same numbers.</p>
+      <p class="callout"><b>Read March 2023 with care.</b> It has 36 campaign starts, through March 5. This partial month is not directly comparable with full months.</p>
+      <details class="data"><summary>View data table</summary><div data-table="time"></div></details>
+    </figure>
+  </div>
+</section>
+
+<!-- =========================================================
+     07 FINDINGS AND RECOMMENDATIONS
+     ========================================================= -->
+<section class="slide" id="s7" aria-labelledby="t7">
+  <div class="wrap">
+    <p class="eyebrow reveal">07 · Findings and recommendations</p>
+    <h2 id="t7" class="takeaway reveal" style="--d:.06s">What the workbook shows.</h2>
+    <div class="findings">
+      <div class="finding reveal"><p><b>Channels perform almost identically.</b><span>ROAS sits between 2.56x and 2.62x across all four. This comparison alone does not show how reallocating budget would affect returns.</span></p></div>
+      <div class="finding reveal" style="--d:.06s"><p><b>Shop &amp; Share and Wishlist Wonders lead the campaign types.</b><span>Shop &amp; Share (2.71x) and Wishlist Wonders (2.70x) top the ranking. The workbook does not establish that either campaign type caused the higher return.</span></p></div>
+      <div class="finding reveal"><p><b>Bacău has the highest ROAS among the five locations.</b><span>Bacău reaches 2.67x against 2.55x in Târgu Mureș, a bigger gap than either the age-group or gender spread.</span></p></div>
+      <div class="finding reveal" style="--d:.06s"><p><b>January 2023 was the peak, and March 2023 is only a partial month.</b><span>The figures are grouped by campaign start month, not by when revenue was received. The March group includes only 36 campaign records.</span></p></div>
+      <div class="finding honest reveal"><p><b>This is training data. The workbook does not identify its original source.</b><span>Treat this report as a portfolio example. The workbook displays dollar signs but does not identify the currency code.</span></p></div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     08 CLOSING
+     ========================================================= -->
+<section class="slide" id="s8" aria-labelledby="t8">
+  <div class="wrap">
+    <p class="eyebrow reveal">08 · Method</p>
+    <h2 id="t8" class="takeaway reveal" style="--d:.06s">Three steps, one dataset.</h2>
+    <ol class="method">
+      <li class="reveal"><div><b>Input table.</b> <span>The Excel workbook contains 2,000 rows with unique campaign IDs.</span></div></li>
+      <li class="reveal" style="--d:.06s"><div><b>KPI derivation.</b> <span>Impressions, clicks, conversions, spend and revenue were summed; CTR, conversion rate and ROAS were derived from them.</span></div></li>
+      <li class="reveal" style="--d:.12s"><div><b>Channel and segment comparison.</b> <span>ROAS compared across channel, campaign type, age group, gender, location and month.</span></div></li>
+    </ol>
+    <p class="footnote reveal"><b>Every figure in this deck is computed from the same 2,000-row dataset.</b> Hamsa Hani Elassal · Data analysis portfolio.</p>
+  </div>
+</section>
+
+</main>
+
+<!-- Chart.js 4.4.1 from CDN. If it fails to load, the data tables still work. -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js" integrity="sha384-bs/nf9FbdNouRbMiFcrcZfLXYPKiPaGVGplVbv7dLGECccEXDW+S3zjqSKR5ZEaD" crossorigin="anonymous"></script>
+
+<script>
+/* =========================================================
+   A. SETUP
+   ========================================================= */
+(function () {
+  'use strict';
+
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var hasChart = typeof window.Chart !== 'undefined';
+  var MONO = "'IBM Plex Mono', ui-monospace, Menlo, monospace";
+  var BODY = "'IBM Plex Sans', system-ui, sans-serif";
+
+  /* Two palettes: screen (dark) and print (light). Charts read T at draw time. */
+  var THEMES = {
+    screen: { text:'#eaf0fb', muted:'#9aa8c7', grid:'rgba(154,168,199,.18)', teal:'#2de2d0', warm:'#ffb454', slate:'#5b70a8', tipBg:'#121c3d', tipBorder:'rgba(154,168,199,.35)' },
+    print:  { text:'#101828', muted:'#475467', grid:'rgba(16,24,40,.15)',    teal:'#0a8f84', warm:'#b85c00', slate:'#8393b8', tipBg:'#ffffff', tipBorder:'#cccccc' }
+  };
+  var T = THEMES.screen;
+
+  /* =========================================================
+     B. DATA  (every value comes from the 2,000-row workbook; ROAS to 2 dp)
+     ========================================================= */
+  var DATA = {
+    channel: {
+      labels: ['Paid Ads', 'Social Media', 'Email', 'Influencer Marketing'],
+      roas:   [2.62, 2.61, 2.61, 2.56],
+      spend:  [2.04, 2.02, 2.03, 2.07]            // $M
+    },
+    campaign: {
+      labels: ['Shop & Share', 'Wishlist Wonders', 'Cart to Couch', 'Deal of the Day', 'Seasonal Steals', 'Flash Sale Frenzy'],
+      roas:   [2.71, 2.70, 2.58, 2.57, 2.53, 2.52]
+    },
+    age:      { labels: ['45-54', '25-34', '35-44', '55+', '18-24'], roas: [2.62, 2.62, 2.61, 2.59, 2.57] },
+    gender:   { labels: ['Female', 'Male'], roas: [2.62, 2.58] },
+    location: { labels: ['Bacău', 'Suceava', 'Galați', 'Baia Mare', 'Târgu Mureș'], roas: [2.67, 2.62, 2.60, 2.57, 2.55] },
+    time: {
+      labels: ['2022-05','2022-06','2022-07','2022-08','2022-09','2022-10','2022-11','2022-12','2023-01','2023-02','2023-03'],
+      roas:   [2.52, 2.55, 2.59, 2.69, 2.68, 2.57, 2.57, 2.55, 2.72, 2.58, 2.47]
+    }
+  };
+  var fx = function (v) { return v.toFixed(2) + 'x'; };
+  var fm = function (v) { return '$' + v.toFixed(2) + 'M'; };
+
+  /* =========================================================
+     C. ALT TEXT + DATA TABLES (generated from DATA so they cannot drift)
+     ========================================================= */
+  function listText(d) {
+    return d.labels.map(function (l, i) { return l + ' ' + fx(d.roas[i]); }).join(', ');
+  }
+  var ALT = {
+    channel:  'Horizontal bar chart of ROAS by channel, with spend as a secondary bar. ' + DATA.channel.labels.map(function (l, i) { return l + ' ROAS ' + fx(DATA.channel.roas[i]) + ', spend ' + fm(DATA.channel.spend[i]); }).join('; ') + '.',
+    campaign: 'Ranked bar chart of ROAS by campaign type: ' + listText(DATA.campaign) + '.',
+    age:      'Bar chart of ROAS by age group: ' + listText(DATA.age) + '.',
+    gender:   'Bar chart of ROAS by gender: ' + listText(DATA.gender) + '.',
+    location: 'Bar chart of ROAS by location: ' + listText(DATA.location) + '.',
+    time:     'Line chart of monthly ROAS from 2022-05 to 2023-03: ' + listText(DATA.time) + '. January 2023 is the peak and March 2023 is a partial month.'
+  };
+  Object.keys(ALT).forEach(function (k) {
+    var c = document.getElementById('c-' + k);
+    if (c) c.setAttribute('aria-label', ALT[k]);
+  });
+
+  function table(head, rows, caption) {
+    var h = '<table><caption class="sr-only">' + caption + '</caption><thead><tr>' + head.map(function (x) { return '<th scope="col">' + x + '</th>'; }).join('') + '</tr></thead><tbody>';
+    rows.forEach(function (r) { h += '<tr><th scope="row">' + r[0] + '</th>' + r.slice(1).map(function (x) { return '<td>' + x + '</td>'; }).join('') + '</tr>'; });
+    return h + '</tbody></table>';
+  }
+  function simple(d, name) { return table([name, 'ROAS'], d.labels.map(function (l, i) { return [l, fx(d.roas[i])]; }), 'ROAS by ' + name.toLowerCase()); }
+  function fill(key, html) { var el = document.querySelector('[data-table="' + key + '"]'); if (el) el.innerHTML = html; }
+  fill('channel',  table(['Channel', 'ROAS', 'Spend'], DATA.channel.labels.map(function (l, i) { return [l, fx(DATA.channel.roas[i]), fm(DATA.channel.spend[i])]; }), 'ROAS and spend by channel'));
+  fill('campaign', simple(DATA.campaign, 'Campaign'));
+  fill('time',     simple(DATA.time, 'Month'));
+  fill('demo',     simple(DATA.age, 'Age group') + simple(DATA.gender, 'Gender') + simple(DATA.location, 'Location'));
+
+  /* =========================================================
+     D. COUNT-UP (once, on entering the viewport)
+     ========================================================= */
+  function fmtNum(el, v) {
+    return (el.dataset.pre || '') + v.toFixed(+el.dataset.dec) + (el.dataset.suf || '');
+  }
+  function countUp(el) {
+    if (reduce) return;                                  // final text is already in the markup
+    var to = parseFloat(el.dataset.to), dur = 1500, t0 = null;
+    function step(t) {
+      if (t0 === null) t0 = t;
+      var p = Math.min((t - t0) / dur, 1), e = 1 - Math.pow(1 - p, 4);
+      el.textContent = fmtNum(el, to * e);
+      if (p < 1) requestAnimationFrame(step); else el.textContent = fmtNum(el, to);
+    }
+    requestAnimationFrame(step);
+  }
+  var nums = [].slice.call(document.querySelectorAll('.kpi .num'));
+  if (!reduce) nums.forEach(function (n) { n.textContent = fmtNum(n, 0); });
+
+  /* =========================================================
+     E. CHART.JS PLUGINS + HELPERS
+     ========================================================= */
+  var charts = {};
+  var built = {};
+
+  /* Value labels at the end of each horizontal bar */
+  var barLabels = {
+    id: 'barLabels',
+    afterDatasetsDraw: function (chart) {
+      var ctx = chart.ctx, small = chart.width < 480;
+      chart.data.datasets.forEach(function (ds, i) {
+        var meta = chart.getDatasetMeta(i);
+        meta.data.forEach(function (bar, j) {
+          var primary = ds.primary !== false;
+          ctx.save();
+          ctx.font = (primary ? '500 ' : '400 ') + (primary ? (small ? 13 : 15) : 12) + 'px ' + MONO;
+          ctx.fillStyle = primary ? T.text : T.muted;
+          ctx.textBaseline = 'middle';
+          ctx.fillText(ds.fmt(ds.data[j]), bar.x + 8, bar.y);
+          ctx.restore();
+        });
+      });
+    }
+  };
+
+  /* Time chart annotations: peak label, low label, partial-month band */
+  var timeNotes = {
+    id: 'timeNotes',
+    beforeDatasetsDraw: function (chart) {
+      var x = chart.scales.x, a = chart.chartArea, ctx = chart.ctx, n = DATA.time.labels.length;
+      var step = (a.right - a.left) / n, cx = x.getPixelForValue(n - 1);
+      ctx.save();
+      ctx.fillStyle = T === THEMES.print ? 'rgba(184,92,0,.12)' : 'rgba(255,180,84,.10)';
+      ctx.fillRect(cx - step / 2, a.top, step, a.bottom - a.top);
+      ctx.strokeStyle = T.warm; ctx.globalAlpha = .55; ctx.setLineDash([3, 4]);
+      ctx.beginPath(); ctx.moveTo(cx - step / 2, a.top); ctx.lineTo(cx - step / 2, a.bottom); ctx.stroke();
+      ctx.restore();
+    },
+    afterDatasetsDraw: function (chart) {
+      var x = chart.scales.x, y = chart.scales.y, a = chart.chartArea, ctx = chart.ctx;
+      var n = DATA.time.labels.length, step = (a.right - a.left) / n, small = chart.width < 560;
+      ctx.save();
+      ctx.font = '500 ' + (small ? 12 : 14) + 'px ' + MONO;
+      ctx.fillStyle = T.warm; ctx.textBaseline = 'alphabetic';
+      var jx = x.getPixelForValue(8), jy = y.getPixelForValue(DATA.time.roas[8]);
+      ctx.textAlign = 'center'; ctx.fillText(small ? '2.72x' : '2.72x peak', jx, jy - 14);
+      var mx = x.getPixelForValue(n - 1), my = y.getPixelForValue(DATA.time.roas[n - 1]);
+      ctx.textAlign = 'right'; ctx.fillText(small ? '2.47x' : '2.47x low', mx + step / 2 - 4, my + 24);
+      ctx.font = '400 ' + (small ? 10 : 11) + 'px ' + MONO; ctx.textAlign = 'right';
+      ctx.fillText(small ? 'PARTIAL' : 'PARTIAL MONTH', mx + step / 2 - 4, a.top + 16);
+      ctx.restore();
+    }
+  };
+
+  function sharedTooltip() {
+    return {
+      backgroundColor: function () { return T.tipBg; },
+      borderColor: function () { return T.tipBorder; }, borderWidth: 1,
+      titleColor: function () { return T.text; }, bodyColor: function () { return T.text; },
+      titleFont: { family: BODY, weight: '600' }, bodyFont: { family: MONO },
+      padding: 10, cornerRadius: 2, displayColors: false
+    };
+  }
+
+  /* Generic horizontal bar chart */
+  function hbar(key, cfg) {
+    var canvas = document.getElementById('c-' + key);
+    var d = DATA[key];
+    var datasets = cfg.series.map(function (s) {
+      return {
+        label: s.label, data: s.data, xAxisID: s.axis || 'x', fmt: s.fmt, primary: s.primary,
+        backgroundColor: function (c) { return T[s.roles[c.dataIndex]]; },
+        borderRadius: 2, borderSkipped: false,
+        barPercentage: s.bp || .8, categoryPercentage: cfg.cp || .86
+      };
+    });
+    var scales = {
+      x:  { display: false, min: 0, max: cfg.max },
+      y:  { grid: { display: false }, border: { display: false }, ticks: { color: function () { return T.text; }, font: { family: BODY, size: cfg.tick || 13 }, padding: 6,
+        callback: function (v) { var l = this.getLabelForValue(v); return (this.chart.width < 520 && l.length > 12 && l.indexOf(' ') > 0) ? l.split(' ') : l; } } }
+    };
+    if (cfg.max2) scales.x2 = { display: false, min: 0, max: cfg.max2 };
+    charts[key] = new Chart(canvas, {
+      type: 'bar',
+      data: { labels: d.labels, datasets: datasets },
+      options: {
+        indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+        animation: reduce ? false : { duration: 1200, easing: 'easeOutQuart' },
+        layout: { padding: { right: 78 } },
+        plugins: {
+          legend: { display: false },
+          tooltip: Object.assign(sharedTooltip(), { callbacks: { label: function (c) { return c.dataset.label + ': ' + c.dataset.fmt(c.parsed.x); } } })
+        },
+        scales: scales
+      },
+      plugins: [barLabels]
+    });
+  }
+
+  /* =========================================================
+     F. CHART BUILDERS (one per figure, run lazily on scroll)
+     ========================================================= */
+  var BUILD = {
+    channel: function () {
+      hbar('channel', {
+        max: 3.35, max2: 3.9, tick: 14, cp: .8,
+        series: [
+          { label: 'ROAS',  data: DATA.channel.roas,  fmt: fx, roles: ['teal','teal','teal','teal'], bp: .95 },
+          { label: 'Spend', data: DATA.channel.spend, fmt: fm, roles: ['slate','slate','slate','slate'], axis: 'x2', primary: false, bp: .5 }
+        ]
+      });
+    },
+    campaign: function () {
+      hbar('campaign', {
+        max: 3.4, tick: 14,
+        series: [{ label: 'ROAS', data: DATA.campaign.roas, fmt: fx, roles: ['teal','teal','slate','slate','slate','slate'] }]
+      });
+    },
+    age: function () {
+      hbar('age', { max: 3.5, tick: 12, cp: .8, series: [{ label: 'ROAS', data: DATA.age.roas, fmt: fx, roles: ['slate','slate','slate','slate','slate'] }] });
+    },
+    gender: function () {
+      hbar('gender', { max: 3.5, tick: 12, cp: .8, series: [{ label: 'ROAS', data: DATA.gender.roas, fmt: fx, roles: ['slate','slate'] }] });
+    },
+    location: function () {
+      hbar('location', { max: 3.5, tick: 12, cp: .8, series: [{ label: 'ROAS', data: DATA.location.roas, fmt: fx, roles: ['warm','slate','slate','slate','slate'] }] });
+    },
+    time: function () {
+      var canvas = document.getElementById('c-time'), n = DATA.time.roas.length;
+      var per = 1400 / n;
+      var prevY = function (c) { return c.index === 0 ? c.chart.scales.y.bottom : c.chart.getDatasetMeta(c.datasetIndex).data[c.index - 1].getProps(['y'], true).y; };
+      var anim = reduce ? false : {
+        x: { type: 'number', easing: 'linear', duration: per, from: NaN, delay: function (c) { if (c.type !== 'data' || c.xStarted) return 0; c.xStarted = true; return c.index * per; } },
+        y: { type: 'number', easing: 'linear', duration: per, from: prevY, delay: function (c) { if (c.type !== 'data' || c.yStarted) return 0; c.yStarted = true; return c.index * per; } }
+      };
+      var special = function (c) { return c.dataIndex === 8 || c.dataIndex === n - 1; };
+      charts.time = new Chart(canvas, {
+        type: 'line',
+        data: {
+          labels: DATA.time.labels,
+          datasets: [{
+            label: 'ROAS', data: DATA.time.roas, fmt: fx,
+            borderColor: function () { return T.teal; }, borderWidth: 3, tension: 0.25,
+            pointRadius: function (c) { return special(c) ? 6 : 3.5; },
+            pointHoverRadius: 7,
+            pointBackgroundColor: function (c) { return c.dataIndex === n - 1 ? T.tipBg : (c.dataIndex === 8 ? T.warm : T.teal); },
+            pointBorderColor: function (c) { return special(c) ? T.warm : T.teal; },
+            pointBorderWidth: function (c) { return c.dataIndex === n - 1 ? 2.5 : 1.5; },
+            segment: { borderDash: function (c) { return c.p1DataIndex === n - 1 ? [6, 6] : undefined; }, borderColor: function (c) { return c.p1DataIndex === n - 1 ? T.warm : T.teal; } }
+          }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false, animation: anim,
+          interaction: { mode: 'index', intersect: false },
+          layout: { padding: { top: 8, right: 8 } },
+          plugins: {
+            legend: { display: false },
+            tooltip: Object.assign(sharedTooltip(), { callbacks: { label: function (c) { return 'ROAS ' + fx(c.parsed.y) + (c.dataIndex === n - 1 ? ' (partial month)' : ''); } } })
+          },
+          scales: {
+            x: { offset: true, grid: { display: false }, border: { color: function () { return T.grid; } }, ticks: { color: function () { return T.muted; }, font: { family: MONO, size: 11 }, maxRotation: 60, minRotation: 0, autoSkip: false } },
+            y: { min: 2.4, max: 2.8, ticks: { stepSize: .1, color: function () { return T.muted; }, font: { family: MONO, size: 11 }, callback: function (v) { return v.toFixed(1) + 'x'; } }, grid: { color: function () { return T.grid; } }, border: { display: false } }
+          }
+        },
+        plugins: [timeNotes]
+      });
+    }
+  };
+
+  /* Chart.js global defaults */
+  if (hasChart) {
+    Chart.defaults.font.family = BODY;
+    Chart.defaults.color = '#9aa8c7';
+  } else {
+    [].forEach.call(document.querySelectorAll('.chart-fallback'), function (n) { n.style.display = 'block'; });
+    [].forEach.call(document.querySelectorAll('details.data'), function (d) { d.open = true; });
+  }
+
+  function build(key, instant) {
+    if (!hasChart || built[key]) return;
+    built[key] = true;
+    var was = reduce;
+    if (instant) reduce = true;
+    try { BUILD[key](); } finally { reduce = was; }
+  }
+
+  /* =========================================================
+     G. SCROLL ORCHESTRATION (reveal, count-up, charts, nav state)
+     ========================================================= */
+  var reveals = [].slice.call(document.querySelectorAll('.reveal'));
+  var figs = [].slice.call(document.querySelectorAll('[data-chart]'));
+  var kpis = document.getElementById('kpis');
+  var counted = false;
+
+  function startFonts(go) {
+    var done = false, run = function () { if (!done) { done = true; go(); } };
+    if (document.fonts && document.fonts.ready) { document.fonts.ready.then(run); setTimeout(run, 1500); } else run();
+  }
+
+  function setup() {
+    if (!('IntersectionObserver' in window)) {
+      reveals.forEach(function (r) { r.classList.add('in'); });
+      Object.keys(BUILD).forEach(function (k) { build(k, true); });
+      return;
+    }
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+    }, { threshold: .12, rootMargin: '0px 0px -6% 0px' });
+    reveals.forEach(function (r) { io.observe(r); });
+
+    var cio = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { if (e.isIntersecting) { build(e.target.dataset.chart); cio.unobserve(e.target); } });
+    }, { threshold: .3 });
+    figs.forEach(function (f) { cio.observe(f); });
+
+    var kio = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { if (e.isIntersecting && !counted) { counted = true; nums.forEach(countUp); kio.disconnect(); } });
+    }, { threshold: .35 });
+    if (kpis) kio.observe(kpis);
+
+    /* active section in nav */
+    var links = [].slice.call(document.querySelectorAll('.nav a'));
+    var sio = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        links.forEach(function (l) { l.removeAttribute('aria-current'); if (l.getAttribute('href') === '#' + e.target.id) l.setAttribute('aria-current', 'true'); });
+      });
+    }, { rootMargin: '-45% 0px -50% 0px' });
+    [].forEach.call(document.querySelectorAll('.slide'), function (s) { sio.observe(s); });
+  }
+  startFonts(setup);
+
+  /* =========================================================
+     H. PRINT: swap to the light palette, build every chart, no animation
+     ========================================================= */
+  function refreshAll() { Object.keys(charts).forEach(function (k) { charts[k].resize(); charts[k].update('none'); }); }
+  window.addEventListener('beforeprint', function () {
+    T = THEMES.print;
+    reveals.forEach(function (r) { r.classList.add('in'); });
+    nums.forEach(function (n) { n.textContent = fmtNum(n, parseFloat(n.dataset.to)); });
+    Object.keys(BUILD).forEach(function (k) { build(k, true); });
+    refreshAll();
+  });
+  window.addEventListener('afterprint', function () { T = THEMES.screen; refreshAll(); });
+})();
+</script>
+</body>
+</html>
